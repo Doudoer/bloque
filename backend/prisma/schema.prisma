@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id             Int       @id @default(autoincrement())
+  username       String    @unique
+  password_hash  String
+  rol            String    @default("admin")
+  ultimo_acceso  DateTime? @map("ultimo_acceso")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  movimientos    MovimientoInventario[]
+
+  @@map("usuario")
+}
+
+model Vehiculo {
+  id             Int       @id @default(autoincrement())
+  vin            String    @unique
+  marca          String?
+  modelo         String?
+  anio           Int?
+  fecha_ingreso  DateTime? @map("fecha_ingreso")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  piezas         Pieza[]
+
+  @@map("vehiculo")
+}
+
+model Ubicacion {
+  id          Int       @id @default(autoincrement())
+  bloque      String?
+  estante     String?
+  descripcion String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  piezas      Pieza[]   @relation("PiezaUbicacion")
+
+  @@map("ubicacion")
+}
+
+model Pieza {
+  id                Int        @id @default(autoincrement())
+  vehiculo_id       Int?       @map("vehiculo_id")
+  nombre_pieza      String     @map("nombre_pieza")
+  codigo_referencia String?    @map("codigo_referencia")
+  tipo_pieza        String?    @map("tipo_pieza")
+  estado            String     @default("disponible")
+  stock             Int        @default(0)
+  motor             String?
+  transmision       String?
+  transmision_id    String?   @map("transmision_id")
+  descripcion       String?
+  precio            Decimal?
+  ubicacion         String?
+  ubicacion_id      Int?       @map("ubicacion_id")
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  vehiculo          Vehiculo?  @relation(fields: [vehiculo_id], references: [id])
+  ubicacion_rel     Ubicacion? @relation("PiezaUbicacion", fields: [ubicacion_id], references: [id])
+  movimientos       MovimientoInventario[]
+
+  @@map("pieza")
+}
+
+model MovimientoInventario {
+  id        Int       @id @default(autoincrement())
+  piezaId   Int       @map("pieza_id")
+  usuarioId Int?      @map("usuario_id")
+  tipo      String
+  cantidad  Int       @default(1)
+  nota      String?
+  createdAt DateTime  @default(now())
+  pieza     Pieza     @relation(fields: [piezaId], references: [id])
+  usuario   Usuario?  @relation(fields: [usuarioId], references: [id])
+
+  @@map("movimiento_inventario")
+}

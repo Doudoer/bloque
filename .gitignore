@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+dev.db
+dev.db-journal
+prisma/dev.db
+prisma/dev.db-journal
+backend/dev.db
+backend/dev.db-journal
+backend/prisma/dev.db
+backend/prisma/dev.db-journal
+frontend/dist
+frontend/node_modules
+backend/dist
+*.log
+*.sqlite
